@@ -7,6 +7,7 @@
     PORT=3000  HOST=0.0.0.0  DB_PATH=./data/aku.db  ESP32_WS=ws://192.168.1.50/ws
 */
 const http = require('node:http');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
@@ -171,7 +172,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       // Panel dosyasına sunucu ayarlarını ekleyerek gönder
-      const cfg = '<script>window.AKU_CFG=' + JSON.stringify({ wsUrl: ESP32_WS, db: true }).replace(/</g, '\\u003c') + ';</script>';
+      const cfg = '<script>window.AKU_CFG=' + JSON.stringify({ wsUrl: ESP32_WS, proxyWs: Boolean(ESP32_WS), db: true }).replace(/</g, '\\u003c') + ';</script>';
       const page = findPage();
       if (!page || !fs.existsSync(page)) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -194,6 +195,202 @@ const server = http.createServer(async (req, res) => {
     console.error(e);
     json(res, 400, { error: 'bad request' });
   }
+});
+
+// ---------- WebSocket köprüsü (/ws -> ESP32_WS) ----------
+function wsSendFrame(socket, opcode, payload) {
+  if (socket.destroyed || !socket.writable) return;
+  const data = Buffer.isBuffer(payload) ? payload : Buffer.from(String(payload), 'utf8');
+  const len = data.length;
+  let hdr;
+  if (len < 126) {
+    hdr = Buffer.allocUnsafe(2);
+    hdr[0] = 0x80 | (opcode & 0x0f);
+    hdr[1] = len;
+  } else if (len < 65536) {
+    hdr = Buffer.allocUnsafe(4);
+    hdr[0] = 0x80 | (opcode & 0x0f);
+    hdr[1] = 126;
+    hdr.writeUInt16BE(len, 2);
+  } else {
+    hdr = Buffer.allocUnsafe(10);
+    hdr[0] = 0x80 | (opcode & 0x0f);
+    hdr[1] = 127;
+    hdr.writeBigUInt64BE(BigInt(len), 2);
+  }
+  socket.write(Buffer.concat([hdr, data]));
+}
+
+function wsClose(socket, code = 1000, reason = '') {
+  if (socket.destroyed || !socket.writable) return;
+  const r = Buffer.from(String(reason).slice(0, 120), 'utf8');
+  const b = Buffer.allocUnsafe(2 + r.length);
+  b.writeUInt16BE(code, 0);
+  r.copy(b, 2);
+  wsSendFrame(socket, 0x8, b);
+  socket.end();
+}
+
+function wsParseFrames(state, chunk, onFrame) {
+  state.buf = state.buf.length ? Buffer.concat([state.buf, chunk]) : chunk;
+  while (state.buf.length >= 2) {
+    const b0 = state.buf[0], b1 = state.buf[1];
+    const fin = (b0 & 0x80) !== 0;
+    const opcode = b0 & 0x0f;
+    const masked = (b1 & 0x80) !== 0;
+    let len = b1 & 0x7f;
+    let off = 2;
+    if (len === 126) {
+      if (state.buf.length < off + 2) break;
+      len = state.buf.readUInt16BE(off);
+      off += 2;
+    } else if (len === 127) {
+      if (state.buf.length < off + 8) break;
+      const big = state.buf.readBigUInt64BE(off);
+      if (big > BigInt(MAX_BODY)) throw new Error('ws frame too large');
+      len = Number(big);
+      off += 8;
+    }
+    const maskOff = off;
+    if (masked) off += 4;
+    if (state.buf.length < off + len) break;
+    let payload = Buffer.from(state.buf.subarray(off, off + len));
+    if (masked) {
+      const mask = state.buf.subarray(maskOff, maskOff + 4);
+      for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i & 3];
+    }
+    state.buf = state.buf.subarray(off + len);
+
+    if (opcode >= 0x8) {
+      onFrame(opcode, payload);
+      continue;
+    }
+    if (opcode !== 0x0) {
+      state.msgOp = opcode;
+      state.frags = [payload];
+      state.fragLen = payload.length;
+    } else {
+      state.frags.push(payload);
+      state.fragLen += payload.length;
+      if (state.fragLen > MAX_BODY) throw new Error('ws message too large');
+    }
+    if (fin) {
+      const full = state.frags.length === 1 ? state.frags[0] : Buffer.concat(state.frags);
+      const op = state.msgOp || 0x1;
+      state.frags = [];
+      state.fragLen = 0;
+      onFrame(op, full);
+    }
+  }
+}
+
+server.on('upgrade', (req, socket) => {
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname !== '/ws') {
+    socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
+    return socket.destroy();
+  }
+  const key = req.headers['sec-websocket-key'];
+  if (!key || String(req.headers.upgrade || '').toLowerCase() !== 'websocket') {
+    socket.write('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+    return socket.destroy();
+  }
+  const accept = crypto.createHash('sha1').update(String(key).trim() + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  socket.write(
+    'HTTP/1.1 101 Switching Protocols\r\n' +
+    'Upgrade: websocket\r\n' +
+    'Connection: Upgrade\r\n' +
+    'Sec-WebSocket-Accept: ' + accept + '\r\n\r\n'
+  );
+
+  const qTarget = url.searchParams.get('target');
+  const isLoopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(socket.remoteAddress);
+  const rawTarget = (qTarget && (!ESP32_WS || isLoopback)) ? qTarget.trim() : ESP32_WS;
+  let targetUrl = '';
+  try {
+    if (rawTarget) {
+      const u = new URL(rawTarget);
+      if (u.protocol === 'ws:' || u.protocol === 'wss:') targetUrl = u.toString();
+    }
+  } catch (e) {}
+
+  if (!targetUrl) {
+    wsSendFrame(socket, 0x1, JSON.stringify({
+      type: 'alarm', level: 'crit', code: 'PROXY_AYAR',
+      msg: 'Sunucuda ESP32_WS adresi tanımlı değil. Örn: ESP32_WS=ws://192.168.4.1/ws'
+    }));
+    return wsClose(socket, 1008, 'ESP32_WS not configured');
+  }
+
+  let upstream = null;
+  let closed = false;
+  const pending = [];
+  const state = { buf: Buffer.alloc(0), frags: [], fragLen: 0, msgOp: 0x1 };
+
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    if (upstream) {
+      try { if (upstream.readyState === WebSocket.OPEN || upstream.readyState === WebSocket.CONNECTING) upstream.close(); } catch (e) {}
+      upstream = null;
+    }
+    if (!socket.destroyed) socket.destroy();
+  };
+
+  try {
+    upstream = new WebSocket(targetUrl);
+  } catch (e) {
+    wsClose(socket, 1011, 'Invalid ESP32_WS');
+    return cleanup();
+  }
+
+  upstream.onopen = () => {
+    while (pending.length && upstream && upstream.readyState === WebSocket.OPEN) {
+      upstream.send(pending.shift());
+    }
+  };
+  upstream.onmessage = async (ev) => {
+    if (closed || socket.destroyed) return;
+    if (typeof ev.data === 'string') {
+      wsSendFrame(socket, 0x1, ev.data);
+    } else if (ev.data instanceof ArrayBuffer) {
+      wsSendFrame(socket, 0x2, Buffer.from(ev.data));
+    } else if (ev.data && typeof ev.data.arrayBuffer === 'function') {
+      wsSendFrame(socket, 0x2, Buffer.from(await ev.data.arrayBuffer()));
+    }
+  };
+  upstream.onclose = (ev) => {
+    if (closed) return;
+    wsClose(socket, ev && ev.code >= 1000 && ev.code <= 4999 ? ev.code : 1000, (ev && ev.reason) || '');
+    cleanup();
+  };
+  upstream.onerror = () => {
+    if (closed) return;
+    wsClose(socket, 1011, 'ESP32 baglanti hatasi');
+    cleanup();
+  };
+
+  socket.on('data', (chunk) => {
+    try {
+      wsParseFrames(state, chunk, (op, payload) => {
+        if (op === 0x8) {
+          wsClose(socket, 1000, '');
+          cleanup();
+        } else if (op === 0x9) {
+          wsSendFrame(socket, 0xA, payload);
+        } else if (op === 0x1 || op === 0x2) {
+          const msg = op === 0x1 ? payload.toString('utf8') : payload;
+          if (upstream && upstream.readyState === WebSocket.OPEN) upstream.send(msg);
+          else if (pending.length < 32) pending.push(msg);
+        }
+      });
+    } catch (e) {
+      wsClose(socket, 1002, 'Protocol error');
+      cleanup();
+    }
+  });
+  socket.on('close', cleanup);
+  socket.on('error', cleanup);
 });
 
 server.listen(PORT, HOST, () => {

@@ -397,8 +397,12 @@ pre{background:var(--surface-2);padding:12px;border-radius:5px;overflow-x:auto;f
       <div class="field">
         <label for="wsUrl">WebSocket adresi</label>
         <input type="text" id="wsUrl" inputmode="url" autocomplete="off" spellcheck="false">
-        <p class="help">Örnek: ws://192.168.4.1/ws (ESP32 erişim noktası) veya ws://sunucu-adresi:3000/ws (Node.js sunucusu). Panel cihaz adresinden açıldığında otomatik dolar.</p>
+        <p class="help">Örnek: ws://192.168.4.1/ws (ESP32 erişim noktası), ws://localhost:3000/ws (yerel köprü) veya wss://tünel-adresi/ws (HTTPS/Vercel için güvenli tünel).</p>
         <p class="help" id="wsWarn"></p>
+        <div id="wsQuick" style="display:none;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn small" type="button" id="btnUseLocalProxy">Yerel köprü kullan (ws://localhost:3000/ws)</button>
+          <button class="btn small" type="button" id="btnUseSerial">USB Seri Moda Geç</button>
+        </div>
       </div>
       <div class="row2">
         <div class="field">
@@ -504,11 +508,22 @@ function looksLikeDevice(){
   const h = location.hostname;
   return /^(\d{1,3}\.){3}\d{1,3}$/.test(h) || h.endsWith('.local') || h === 'localhost';
 }
+function isLoopbackWs(url){
+  return /^ws:\/\/(localhost|127\.0\.0\.1|\[::1\]|([a-z0-9-]+\.)*localhost)(:|\/|$)/i.test(String(url || '').trim());
+}
+function isBlockedMixedWs(url){
+  const u = String(url || '').trim();
+  return location.protocol === 'https:' && /^ws:/i.test(u) && !isLoopbackWs(u);
+}
 function defaultWs(){
-  if (window.AKU_CFG) return window.AKU_CFG.wsUrl || 'ws://192.168.4.1/ws';
+  if (window.AKU_CFG){
+    if (location.protocol === 'https:' && window.AKU_CFG.proxyWs)
+      return 'wss://' + location.host + '/ws';
+    return window.AKU_CFG.wsUrl || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  }
   if (location.protocol.startsWith('http') && looksLikeDevice())
     return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-  return 'ws://192.168.4.1/ws';
+  return location.protocol === 'https:' ? 'ws://localhost:3000/ws' : 'ws://192.168.4.1/ws';
 }
 
 const settings = Object.assign(
@@ -697,8 +712,8 @@ class WsSource {
   start(){ this.open(); }
   open(){
     if (this.stopped) return;
-    if (location.protocol === 'https:' && /^ws:/i.test(this.url)){
-      this.h.connecting(0, 'Bu sayfa HTTPS ile açıldığı için ws:// adresine bağlanılamaz. Paneli ESP32’nin ya da sunucunun kendi adresinden (http://) açın veya wss:// kullanın.');
+    if (isBlockedMixedWs(this.url)){
+      this.h.connecting(0, 'Tarayıcı güvenliği gereği HTTPS (Vercel) üzerinden yerel ağdaki ws:// adresine doğrudan bağlanılamaz. Ayarlar’dan USB Seri Port’u seçin, yerel köprü (ws://localhost:3000/ws) kullanın veya wss:// tünel adresi girin.');
       this.retry(); return;
     }
     this.h.connecting(0);
@@ -1335,16 +1350,30 @@ $('#btnReset').addEventListener('click', () => send('reset'));
 const setDlg = $('#setDlg');
 function wsWarnUpdate(){
   const ws = $('#mWs').checked, ser = $('#mSerial').checked, url = $('#wsUrl').value.trim();
-  let msg = '';
-  if (ws && location.protocol === 'https:' && /^ws:/i.test(url)){
-    msg = 'Dikkat: bu sayfa HTTPS ile açık; tarayıcı ws:// bağlantısına izin vermez. Paneli ESP32’nin kendi adresinden açın.';
+  let msg = '', color = 'var(--warn)', showQuick = false;
+  if (ws && isBlockedMixedWs(url)){
+    msg = 'Dikkat: Bu sayfa HTTPS ile açık; tarayıcı yerel ağdaki ws:// adresine izin vermez. Aşağıdan yerel köprüye (ws://localhost:3000/ws) veya USB Seri moda geçebilir, ya da wss:// tünel adresi girebilirsiniz.';
+    showQuick = true;
+  } else if (ws && location.protocol === 'https:' && isLoopbackWs(url)){
+    msg = 'Bilgi: HTTPS üzerinden yerel köprü (localhost) kullanılıyor. Bilgisayarınızda server.js çalışıyor olmalıdır.';
+    color = 'var(--ink-2)';
   } else if (ser && !('serial' in navigator)){
     msg = 'Dikkat: USB Seri Port yalnızca Chrome/Edge ile http://localhost veya https:// üzerinden açıldığında çalışır.';
   }
   $('#wsWarn').textContent = msg;
-  $('#wsWarn').style.color = 'var(--warn)';
+  $('#wsWarn').style.color = color;
+  $('#wsQuick').style.display = showQuick ? 'flex' : 'none';
   $('#wsUrl').disabled = !ws;
 }
+$('#btnUseLocalProxy').addEventListener('click', () => {
+  $('#mWs').checked = true;
+  $('#wsUrl').value = 'ws://localhost:3000/ws';
+  wsWarnUpdate();
+});
+$('#btnUseSerial').addEventListener('click', () => {
+  $('#mSerial').checked = true;
+  wsWarnUpdate();
+});
 $('#btnUsb').addEventListener('click', () => restart(true));
 $('#btnSettings').addEventListener('click', () => {
   $(settings.mode === 'ws' ? '#mWs' : settings.mode === 'serial' ? '#mSerial' : '#mDemo').checked = true;
