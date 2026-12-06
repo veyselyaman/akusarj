@@ -1,0 +1,10 @@
+{
+  "name": "aku-sarj-paneli",
+  "version": "1.0.0",
+  "description": "12 V Akü Şarj Paneli, SQLite sunucusu",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.13" },
+  "license": "UNLICENSED",
+  "private": true
+}

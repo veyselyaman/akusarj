@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 V Akü Şarj Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F4F0; --surface:#FFFFFF; --surface-2:#EAE8E1; --line:#DCD8CE; --ink:#161614; --ink-2:#5B5850;
+  --accent:#1B3B4B; --accent-ink:#FAF9F6;
+  --ok:#1E6B43; --ok-bg:#E6F1EB; --warn:#8F5100; --warn-bg:#F8EDE0; --crit:#A82424; --crit-bg:#F7E7E7; --crit-btn:#A82424;
+  --card-shadow:0 1px 2px rgba(22,22,20,.035);
+  --font-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --radius:6px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111110; --surface:#191917; --surface-2:#242320; --line:#2F2E2A; --ink:#EFECE6; --ink-2:#9E9A8F;
+    --accent:#7CA7BF; --accent-ink:#111110;
+    --ok:#56AD7B; --ok-bg:rgba(86,173,123,.13); --warn:#D69844; --warn-bg:rgba(214,152,68,.13); --crit:#DF645E; --crit-bg:rgba(223,100,94,.14); --crit-btn:#B63834;
+    --card-shadow:none;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111110; --surface:#191917; --surface-2:#242320; --line:#2F2E2A; --ink:#EFECE6; --ink-2:#9E9A8F;
+  --accent:#7CA7BF; --accent-ink:#111110;
+  --ok:#56AD7B; --ok-bg:rgba(86,173,123,.13); --warn:#D69844; --warn-bg:rgba(214,152,68,.13); --crit:#DF645E; --crit-bg:rgba(223,100,94,.14); --crit-btn:#B63834;
+  --card-shadow:none;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15.5px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:9px 14px;border-radius:5px;z-index:20;font-weight:500}
+.skip:focus{left:16px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:18px}
+
+/* Üst çubuk */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:13px}
+.brand{margin-right:auto;min-width:0}
+.brand h1{font-family:var(--font-display);font-size:1.45rem;font-weight:700;margin:0;line-height:1.15;letter-spacing:-.005em}
+.brand p{margin:3px 0 0;color:var(--ink-2);font-size:.84rem}
+.conn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.lastseen{font-size:.8125rem;color:var(--ink-2)}
+.lastseen b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+
+.pill,.chip{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
+.pill{padding:4px 10px;font-size:.8rem;border-radius:5px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip{padding:2px 8px;font-size:.74rem;border-radius:4px}
+.ok-c{color:var(--ok);background:var(--ok-bg)}
+.warn-c{color:var(--warn);background:var(--warn-bg)}
+.crit-c{color:var(--crit);background:var(--crit-bg)}
+.info-c{color:var(--accent);background:var(--surface-2)}
+
+.btn{font:inherit;font-weight:500;min-height:42px;padding:0 15px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:background-color .15s ease,filter .15s ease,transform .08s ease}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{background:var(--crit-btn);border-color:var(--crit-btn);color:#FAF9F6;font-weight:600}
+.btn.primary:hover:not(:disabled),.btn.danger:hover:not(:disabled){filter:brightness(1.08)}
+.btn.primary:hover:not(:disabled){background:var(--accent)}
+.btn.danger:hover:not(:disabled){background:var(--crit-btn)}
+.btn.small{min-height:38px;padding:0 12px;font-size:.85rem}
+.btn svg{width:17px;height:17px;flex:none}
+
+main{display:grid;gap:16px;padding-block:18px 36px}
+main>*,.charts>*,.tiles>*{min-width:0}
+main:focus{outline:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--card-shadow)}
+
+/* Durum ve kontrol */
+.status{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;border-left:3px solid var(--ink-2)}
+.status.ok{border-left-color:var(--ok)}
+.status.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.status.crit{border-left-color:var(--crit);background:var(--crit-bg)}
+.status.info{border-left-color:var(--accent)}
+.status-msg{display:flex;gap:12px;align-items:flex-start;flex:1 1 340px;min-width:0}
+.status-msg svg{width:24px;height:24px;flex:none;margin-top:2px}
+.status.ok svg{color:var(--ok)} .status.warn svg{color:var(--warn)} .status.crit svg{color:var(--crit)} .status.info svg{color:var(--accent)}
+.status-msg strong{display:block;font-size:1.05rem;line-height:1.3;font-weight:600}
+.status-msg span{color:var(--ink-2);font-size:.9rem}
+.status.warn .status-msg span,.status.crit .status-msg span{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls .btn{min-height:46px;padding:0 20px;font-size:.975rem}
+.ctl-notes{flex-basis:100%;display:grid;gap:2px;font-size:.85rem}
+.ctl-notes p{margin:0}
+#cmdMsg.ok{color:var(--ok)} #cmdMsg.crit{color:var(--crit)} #cmdMsg.info{color:var(--ink-2)}
+#ctlHint{color:var(--ink-2)}
+
+/* Göstergeler */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:14px}
+.tile h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-family:var(--font-mono);font-size:2.25rem;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.big small{font-size:.95rem;color:var(--ink-2);margin-left:5px;font-weight:400;letter-spacing:0}
+.state-big{font-family:var(--font-display);font-size:1.5rem;font-weight:600;line-height:1.2;min-height:2.25rem;display:flex;align-items:center}
+.sub{font-size:.825rem;color:var(--ink-2);margin-top:5px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.tile .bar{margin-top:14px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.scale{display:flex;justify-content:space-between;font:11.5px/1.4 var(--font-mono);color:var(--ink-2);margin-top:5px}
+.gauge{position:relative;display:flex;height:7px;margin-top:16px}
+.gauge .z{height:100%}
+.z-ok{flex:0 0 64.286%;background:var(--ok);opacity:.38;border-radius:3px 0 0 3px}
+.z-warn{flex:0 0 14.286%;background:var(--warn);opacity:.5}
+.z-crit{flex:1 1 auto;background:var(--crit);opacity:.5;border-radius:0 3px 3px 0}
+#tMark{position:absolute;top:-4px;left:0;width:3px;height:15px;margin-left:-1.5px;border-radius:1.5px;background:var(--ink);box-shadow:0 0 0 2px var(--surface);transition:left .35s ease}
+.gscale{position:relative;height:18px;font:11.5px/1.5 var(--font-mono);color:var(--ink-2);margin-top:5px}
+.gscale span{position:absolute;top:0;transform:translateX(-50%)}
+.gscale span:first-child{transform:none}
+.gscale span:last-child{transform:translateX(-100%)}
+
+/* Bölümler */
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px}
+.sec-head h2{font-family:var(--font-display);font-size:1.18rem;font-weight:600;margin:0;letter-spacing:-.005em}
+.sec-head p{margin:0;color:var(--ink-2);font-size:.85rem;flex-basis:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.84rem;font-weight:500;min-height:36px;padding:0 12px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:background-color .12s ease,color .12s ease}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--surface-2);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* Grafikler */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.chart figure{margin:0}
+.chart figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.chart figcaption b{font-weight:600;font-size:.92rem}
+.chart figcaption span{font:500 .875rem var(--font-mono);color:var(--ink)}
+.chart canvas{display:block;width:100%;height:190px}
+.chart .sum{margin:6px 0 0;font-size:.8rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+.scen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px}
+.scen li{display:grid;grid-template-columns:minmax(180px,auto) 1fr;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.scen .btn{width:100%}
+.scen p{margin:0;font-size:.8125rem;color:var(--ink-2)}
+#scenMsg{margin:12px 0 0;font-size:.85rem;color:var(--warn)}
+
+/* Tablo ve kayıtlar */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th{text-align:left;font-weight:600;color:var(--ink-2);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+th.num{font-family:var(--font-body)}
+.empty{color:var(--ink-2);font-size:.875rem;padding:12px 0;margin:0}
+.log{list-style:none;margin:0;padding:0;max-height:380px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.log li{display:grid;grid-template-columns:120px 84px 1fr;gap:4px 12px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log time{font:12.5px var(--font-mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.log .chip{justify-self:start}
+.log .msg{font-size:.875rem}
+.log .msg code{font:500 .76rem var(--font-mono);color:var(--ink-2);margin-right:6px}
+.log .src{font-size:.74rem;color:var(--ink-2);margin-left:6px}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.copied{font-size:.8rem;color:var(--ok)}
+
+footer{color:var(--ink-2);font-size:.8rem;padding-bottom:32px}
+footer p{margin:0;max-width:78ch}
+
+/* Diyaloglar */
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:0;width:min(580px,calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:0 16px 40px rgba(18,17,15,.22)}
+dialog::backdrop{background:rgba(18,17,15,.58)}
+.dlg-body{padding:20px;display:grid;gap:16px}
+.dlg-body h2{font-family:var(--font-display);font-size:1.25rem;margin:0}
+.dlg-body p{margin:0}
+.dlg-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--surface)}
+.field label,.field legend{display:block;font-weight:600;margin-bottom:4px;padding:0;font-size:.9rem}
+.field fieldset{border:0;margin:0;padding:0}
+.field .help{font-size:.8rem;color:var(--ink-2);margin-top:4px}
+.field input[type=text],.field input[type=number]{font:inherit;width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.radio,.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-weight:400}
+.radio input,.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+details summary{cursor:pointer;font-weight:600;font-size:.9rem}
+pre{background:var(--surface-2);padding:12px;border-radius:5px;overflow-x:auto;font:12.5px/1.55 var(--font-mono);margin:10px 0 0;white-space:pre}
+
+@media (max-width:560px){
+  .brand h1{font-size:1.25rem}
+  .big{font-size:2rem}
+  .controls .btn{flex:1 1 140px}
+  .log li{grid-template-columns:auto 1fr}
+  .log .msg{grid-column:1/-1}
+  .scen{grid-template-columns:1fr}
+  .scen li{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#ana">Ana içeriğe geç</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>12 V Akü Şarj Paneli</h1>
+      <p>ESP32 Şarj Kontrol Ünitesi — 12 V Kurşun-Asit / AGM (14,4 V emilim, 13,6 V tampon)</p>
+    </div>
+    <div class="conn">
+      <span id="connPill" class="pill info-c" role="status">Başlatılıyor…</span>
+      <span class="lastseen">ESP32 son veri: <b id="lastSeen">—</b> <span id="lastAgo"></span></span>
+      <button class="btn small primary" id="btnUsb" type="button" hidden>USB Port Seç</button>
+      <button class="btn small" id="btnSettings" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        Ayarlar
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="ana" class="wrap" tabindex="-1">
+
+  <section id="statusCard" class="card status info" aria-labelledby="statusTitle">
+    <div class="status-msg">
+      <svg id="statusIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+      <div><strong id="statusTitle">Cihaz bağlantısı bekleniyor</strong><span id="statusText">ESP32 telemetri akışı dinleniyor.</span></div>
+    </div>
+    <div class="controls" role="group" aria-label="Şarj kontrolü">
+      <button class="btn primary" id="btnStart" type="button" aria-describedby="ctlHint">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+        <span>Şarjı başlat</span>
+      </button>
+      <button class="btn danger" id="btnStop" type="button" aria-describedby="ctlHint">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg>
+        <span>Şarjı durdur</span>
+      </button>
+      <button class="btn" id="btnReset" type="button" hidden>Hatayı sıfırla</button>
+      <div class="ctl-notes">
+        <p id="cmdMsg" class="info" aria-live="polite"></p>
+        <p id="ctlHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Anlık değerler">
+    <article class="card tile">
+      <h2>Akü gerilimi</h2>
+      <div class="big"><span id="vVal">—</span><small>V</small></div>
+      <div class="sub" id="vSub">12,7 V dinlenme · 14,4 V tam şarj</div>
+      <div class="bar" aria-hidden="true"><i id="vBar"></i></div>
+      <div class="scale" aria-hidden="true"><span>10,5 V</span><span>14,4 V</span></div>
+    </article>
+    <article class="card tile">
+      <h2>Şarj akımı</h2>
+      <div class="big"><span id="iVal">—</span><small>A</small></div>
+      <div class="sub" id="iSub">Ayar —</div>
+      <div class="bar" aria-hidden="true"><i id="iBar"></i></div>
+      <div class="scale" aria-hidden="true"><span>0 A</span><span id="iScaleMax">—</span></div>
+    </article>
+    <article class="card tile">
+      <h2>Akü sıcaklığı <span id="tChip" class="chip info-c">—</span></h2>
+      <div class="big"><span id="tVal">—</span><small>°C</small></div>
+      <div class="sub" id="tSub">Normal 0–45 °C · Uyarı 45–55 °C · Kritik 55 °C üstü</div>
+      <div class="gauge" aria-hidden="true"><span class="z z-ok"></span><span class="z z-warn"></span><span class="z z-crit"></span><i id="tMark"></i></div>
+      <div class="gscale" aria-hidden="true"><span style="left:0">0</span><span style="left:64.286%">45</span><span style="left:78.571%">55</span><span style="left:100%">70 °C</span></div>
+    </article>
+    <article class="card tile">
+      <h2>Şarj durumu <span id="sChip" class="chip info-c">—</span></h2>
+      <div class="state-big" id="sVal">—</div>
+      <div class="sub" id="sSub">Doluluk —</div>
+      <div class="bar" aria-hidden="true"><i id="socBar"></i></div>
+      <div class="scale" aria-hidden="true"><span>%0</span><span>%100</span></div>
+    </article>
+  </section>
+
+  <section class="card" aria-labelledby="chTitle">
+    <div class="sec-head">
+      <h2 id="chTitle">Canlı grafikler</h2>
+      <div class="seg" role="group" aria-label="Grafik zaman aralığı" id="winSeg">
+        <button type="button" data-win="60" aria-pressed="false">1 dk</button>
+        <button type="button" data-win="300" aria-pressed="true">5 dk</button>
+        <button type="button" data-win="900" aria-pressed="false">15 dk</button>
+      </div>
+    </div>
+    <div class="charts">
+      <div class="chart"><figure>
+        <figcaption><b>Gerilim</b><span id="chVNow">—</span></figcaption>
+        <canvas id="chV" role="img" aria-label="Gerilim grafiği"></canvas>
+        <p class="sum" id="sumV"></p>
+      </figure></div>
+      <div class="chart"><figure>
+        <figcaption><b>Akım</b><span id="chINow">—</span></figcaption>
+        <canvas id="chI" role="img" aria-label="Akım grafiği"></canvas>
+        <p class="sum" id="sumI"></p>
+      </figure></div>
+      <div class="chart"><figure>
+        <figcaption><b>Sıcaklık</b><span id="chTNow">—</span></figcaption>
+        <canvas id="chT" role="img" aria-label="Sıcaklık grafiği"></canvas>
+        <p class="sum" id="sumT"></p>
+      </figure></div>
+    </div>
+  </section>
+
+  <section class="card" id="scenCard" aria-labelledby="scenTitle">
+    <div class="sec-head">
+      <h2 id="scenTitle">Demo test senaryoları</h2>
+      <p>Simülasyon modunda cihaz tepkileri 200× hızlandırılmış zamanla test edilir.</p>
+    </div>
+    <ul class="scen">
+      <li><button class="btn small" type="button" data-scn="heat">Aşırı ısınma</button><p>45 °C'de akımı %50 sınırlar, 55 °C'de şarjı keser.</p></li>
+      <li><button class="btn small" type="button" data-scn="ntc">Sıcaklık sensörü arızası</button><p>NTC bağlantısı kopar; şarj anında durdurulur ve kritik kayıt açılır.</p></li>
+      <li><button class="btn small" type="button" data-scn="oc">Aşırı akım</button><p>Akım sınırın 1,25× üstüne çıktığında çıkış kesilir.</p></li>
+      <li><button class="btn small" type="button" data-scn="drop">Bağlantı kesintisi (8 sn)</button><p>Panel çevrimdışı olurken ESP32 yerel koruma ile şarjı sürdürür.</p></li>
+      <li><button class="btn small" type="button" data-scn="empty">Boş akü bağla</button><p>Bekleme durumunda %15 dolulukta deşarj olmuş bir akü simüle eder.</p></li>
+    </ul>
+    <p id="scenMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="histTitle">
+    <div class="sec-head">
+      <h2 id="histTitle">Şarj geçmişi</h2>
+      <div class="head-actions"><span class="copied" id="histCopied" aria-live="polite"></span><button class="btn small" type="button" id="copyHist">CSV olarak kopyala</button><button class="btn small primary" type="button" id="dlHist">CSV indir</button><a class="btn small" id="allRecs" href="/kayitlar" target="_blank" rel="noopener" style="display:none;text-decoration:none">Tüm kayıtlar</a></div>
+      <p id="histNote"></p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Başlangıç</th><th scope="col">Sonuç</th><th scope="col" class="num">Süre</th>
+          <th scope="col" class="num">Başl. gerilim</th><th scope="col" class="num">Bitiş gerilimi</th>
+          <th scope="col" class="num">Yüklenen</th><th scope="col" class="num">Maks. sıcaklık</th>
+        </tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="alTitle">
+    <div class="sec-head">
+      <h2 id="alTitle">Alarm ve hata kayıtları</h2>
+      <div class="head-actions">
+        <div class="seg" role="group" aria-label="Kayıt filtresi" id="alSeg">
+          <button type="button" data-f="all" aria-pressed="true">Tümü</button>
+          <button type="button" data-f="crit" aria-pressed="false">Kritik</button>
+          <button type="button" data-f="warn" aria-pressed="false">Uyarı</button>
+          <button type="button" data-f="info" aria-pressed="false">Bilgi</button>
+        </div>
+        <span class="copied" id="alCopied" aria-live="polite"></span>
+        <button class="btn small" type="button" id="copyAl">CSV olarak kopyala</button>
+        <button class="btn small primary" type="button" id="dlAl">CSV indir</button>
+      </div>
+    </div>
+    <ul class="log" id="alList"></ul>
+  </section>
+
+  <footer>
+    <p>Tüm kritik kesme ve koruma kararları doğrudan ESP32 donanım katmanında yürütülür; ağ bağlantısı kopsa dahi sıcaklık, akım ve gerilim korumaları kesintisiz sürer.</p>
+  </footer>
+</main>
+
+<div class="sr-only" aria-live="polite" id="srPolite"></div>
+<div class="sr-only" aria-live="assertive" id="srAssert"></div>
+
+<dialog id="startDlg" aria-labelledby="startDlgTitle">
+  <div class="dlg-body">
+    <h2 id="startDlgTitle">Şarjı başlatmadan önce</h2>
+    <p>Şarjı başlatmadan önce fiziksel bağlantıları ve ortam güvenliğini doğrulayın.</p>
+    <div class="field">
+      <label class="check"><input type="checkbox" id="chkPol"> Kutup başları doğru polaritede (+ kırmızı, − siyah) ve sıkıca bağlı.</label>
+      <label class="check"><input type="checkbox" id="chkSafe"> Akü iyi havalandırılan bir ortamda, kıvılcım ve açık alev kaynaklarından uzakta.</label>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" type="button" id="startCancel">Vazgeç</button>
+    <button class="btn primary" type="button" id="startOk" disabled>Şarjı başlat</button>
+  </div>
+</dialog>
+
+<dialog id="setDlg" aria-labelledby="setDlgTitle">
+  <form id="setForm">
+    <div class="dlg-body">
+      <h2 id="setDlgTitle">Ayarlar</h2>
+      <div class="field">
+        <fieldset>
+          <legend>Veri kaynağı</legend>
+          <label class="radio"><input type="radio" name="mode" value="demo" id="mDemo"> <span>Simülasyon modu (cihaz olmadan panel testleri)</span></label>
+          <label class="radio"><input type="radio" name="mode" value="ws" id="mWs"> <span>Canlı cihaz (ESP32 WebSocket bağlantısı)</span></label>
+          <label class="radio"><input type="radio" name="mode" value="serial" id="mSerial"> <span>USB kablo ile cihaz (ESP32 Seri Port / COM)</span></label>
+        </fieldset>
+      </div>
+      <div class="field">
+        <label for="wsUrl">WebSocket adresi</label>
+        <input type="text" id="wsUrl" inputmode="url" autocomplete="off" spellcheck="false">
+        <p class="help">Örnek: ws://192.168.4.1/ws (ESP32 erişim noktası) veya ws://sunucu-adresi:3000/ws (Node.js sunucusu). Panel cihaz adresinden açıldığında otomatik dolar.</p>
+        <p class="help" id="wsWarn"></p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="cap">Akü kapasitesi (Ah)</label>
+          <input type="number" id="cap" min="1" max="250" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="iset">Şarj akımı (A)</label>
+          <input type="number" id="iset" min="0.5" max="30" step="0.5" inputmode="decimal">
+        </div>
+      </div>
+      <p class="help" style="margin:0;color:var(--ink-2);font-size:.8rem">Önerilen akım genellikle kapasitenin %10'udur (0,1C — örn. 60 Ah akü için 6,0 A). Donanım telemetride <code>iset</code> değeri gönderiyorsa panel bu değeri esas alır.</p>
+      <details>
+        <summary>Geliştirici: veri formatı (JSON)</summary>
+<pre>// ESP32 → panel (saniyede 1 kez)
+{"type":"telemetry","v":13.42,"i":5.85,"t":28.4,
+ "state":"CC","soc":68,"ah":14.2,"elapsed":9420,"iset":6.0}
+// state: IDLE | CC | CV | DONE | FAULT
+// t: sensör arızasında null gönderin (ah veya mah gönderilebilir)
+
+{"type":"alarm","level":"crit","code":"SICAKLIK_KRITIK",
+ "msg":"Sıcaklık 55 °C sınırını aştı"}
+// level: info | warn | crit
+
+{"type":"session","start":1730000000000,"end":1730003600000,
+ "dur":32400,"v0":11.82,"v1":14.40,"ah":48.6,"tmax":34.2,
+ "result":"DONE"}
+// result: DONE | STOPPED | FAULT
+
+{"type":"ack","cmd":"start","ok":false,"reason":"Önce hatayı sıfırlayın"}
+
+// panel → ESP32
+{"cmd":"hello"}  {"cmd":"start"}  {"cmd":"stop"}  {"cmd":"reset"}
+
+// "hello" sonrası isteğe bağlı (SQLite'tan):
+{"type":"history","sessions":[...],"alarms":[...]}</pre>
+      </details>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" id="setCancel">Vazgeç</button>
+      <button class="btn primary" type="submit">Kaydet ve bağlan</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Yardımcılar ---------- */
+const $ = s => document.querySelector(s);
+const NF = {};
+function fmt(x, d){
+  if (!Number.isFinite(x)) return '—';
+  if (!NF[d]) NF[d] = new Intl.NumberFormat('tr-TR', {minimumFractionDigits:d, maximumFractionDigits:d});
+  return NF[d].format(x);
+}
+const pad = n => String(n).padStart(2,'0');
+const clock = ts => { const d = new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); };
+const dateTime = ts => { const d = new Date(ts); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); };
+function shortTime(ts){
+  const d = new Date(ts), n = new Date();
+  return d.toDateString() === n.toDateString() ? clock(ts) : pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function dur(sec){
+  if (!Number.isFinite(sec)) return '—';
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  if (h) return h+' sa '+pad(m)+' dk';
+  if (m) return m+' dk '+pad(s)+' sn';
+  return s+' sn';
+}
+function ago(ms){
+  const s = Math.round(ms/1000);
+  if (s < 2) return 'şimdi';
+  if (s < 60) return s+' sn önce';
+  const m = Math.round(s/60);
+  if (m < 60) return m+' dk önce';
+  return Math.round(m/60)+' sa önce';
+}
+const num = x => (x === null || x === undefined || x === '') ? NaN : Number(x);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const charging = st => st === 'CC' || st === 'CV';
+
+const LIM = {vFull:14.4, vEmpty:10.5, vFloat:13.6, vMax:15.0, tWarn:45, tCrit:55, tMin:0};
+
+const STATES = {
+  IDLE:  {label:'Beklemede',            chip:'Kapalı',     cls:'info'},
+  CC:    {label:'Sabit akım (CC)',      chip:'Şarj',       cls:'ok'},
+  CV:    {label:'Sabit gerilim (CV)',   chip:'Şarj',       cls:'ok'},
+  DONE:  {label:'Şarj tamamlandı',      chip:'Dolu',       cls:'ok'},
+  FAULT: {label:'Hata, şarj durdu',     chip:'Hata',       cls:'crit'}
+};
+const LEVELS = {crit:{t:'Kritik',c:'crit-c'}, warn:{t:'Uyarı',c:'warn-c'}, info:{t:'Bilgi',c:'info-c'}};
+const RESULTS = {DONE:{t:'Tamamlandı',c:'ok-c'}, STOPPED:{t:'Kullanıcı durdurdu',c:'info-c'}, FAULT:{t:'Hata ile durdu',c:'crit-c'}};
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('aku12.'+k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('aku12.'+k, JSON.stringify(v)); } catch(e){} }
+};
+
+function looksLikeDevice(){
+  const h = location.hostname;
+  return /^(\d{1,3}\.){3}\d{1,3}$/.test(h) || h.endsWith('.local') || h === 'localhost';
+}
+function defaultWs(){
+  if (window.AKU_CFG) return window.AKU_CFG.wsUrl || 'ws://192.168.4.1/ws';
+  if (location.protocol.startsWith('http') && looksLikeDevice())
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  return 'ws://192.168.4.1/ws';
+}
+
+const settings = Object.assign(
+  {mode: (window.AKU_CFG || looksLikeDevice()) ? 'ws' : 'demo', wsUrl: defaultWs(), capacity: 60, iset: 6.0},
+  store.get('settings', {})
+);
+const capAh = () => settings.capacity;
+const iset = () => (S.tel && Number.isFinite(S.tel.iset) && S.tel.iset > 0) ? S.tel.iset : settings.iset;
+
+/* ---------- Durum ---------- */
+const S = {
+  tel:null, lastSeen:0, connected:false, connecting:false, everConnected:false, retryAt:0, connErr:'',
+  series:{v:[], i:[], t:[]}, sessions:[], alarms:[], win:300, filter:'all',
+  pending:null, pendTimer:null, lastCrit:null, lastTitle:''
+};
+let src = null;
+
+/* ---------- Mesaj işleme ---------- */
+const H = {
+  status(on){
+    const was = S.connected;
+    S.connected = on; S.connecting = false;
+    if (on) S.connErr = '';
+    if (on && !was && S.everConnected) addAlarm({level:'info', code:'BAGLANTI_OK', msg:'ESP32 bağlantısı yeniden kuruldu.', src:'panel'});
+    if (!on && was) addAlarm({level:'warn', code:'BAGLANTI_YOK', msg:'ESP32 bağlantısı kesildi. Cihazdaki korumalar çalışmaya devam eder.', src:'panel'});
+    if (on) S.everConnected = true;
+    if (!on && S.pending) { S.pending = null; clearTimeout(S.pendTimer); }
+    schedule();
+  },
+  connecting(ms, err){
+    S.connecting = true; S.retryAt = Date.now() + ms;
+    if (err) S.connErr = err;
+    schedule();
+  },
+  message(m){
+    if (!m || typeof m !== 'object') return;
+    switch (m.type){
+      case 'telemetry': onTel(m); break;
+      case 'alarm': addAlarm(m); break;
+      case 'session': addSession(m); break;
+      case 'ack': onAck(m); break;
+      case 'history':
+        if (Array.isArray(m.sessions)) S.sessions = m.sessions.map(normSession).slice(-200);
+        if (Array.isArray(m.alarms)) S.alarms = m.alarms.map(normAlarm).slice(-300);
+        persist(); renderHistory(); renderAlarms();
+        DB.push(S.sessions, S.alarms).then(() => DB.sync());
+        break;
+    }
+  }
+};
+
+function parseAh(m){
+  const a = num(m.ah);
+  if (Number.isFinite(a)) return a;
+  const ma = num(m.mah);
+  return Number.isFinite(ma) ? ma / 1000 : NaN;
+}
+
+function onTel(m){
+  const ts = num(m.ts) > 1e12 ? num(m.ts) : Date.now();
+  const t = {
+    ts, v:num(m.v), i:num(m.i), t:num(m.t),
+    state: STATES[m.state] ? m.state : 'IDLE',
+    soc:num(m.soc), ah:parseAh(m), elapsed:num(m.elapsed), iset:num(m.iset)
+  };
+  S.tel = t; S.lastSeen = Date.now();
+  push('v', ts, t.v); push('i', ts, t.i); push('t', ts, t.t);
+  if (S.pending){
+    const c = S.pending.cmd;
+    if ((c === 'start' && charging(t.state)) || (c === 'stop' && !charging(t.state)) || (c === 'reset' && t.state !== 'FAULT')) settle();
+  }
+  schedule();
+}
+function push(k, ts, val){
+  const a = S.series[k];
+  a.push({ts, val});
+  const cut = ts - 960000;
+  while (a.length && a[0].ts < cut) a.shift();
+}
+
+function normAlarm(m){
+  return {
+    ts: num(m.ts) > 1e12 ? num(m.ts) : Date.now(),
+    level: LEVELS[m.level] ? m.level : 'info',
+    code: String(m.code || ''), msg: String(m.msg || ''), src: m.src || 'esp32'
+  };
+}
+function addAlarm(m){
+  const a = normAlarm(m);
+  S.alarms.push(a);
+  if (S.alarms.length > 300) S.alarms.splice(0, S.alarms.length - 300);
+  if (a.level === 'crit'){ S.lastCrit = a; if (Date.now() - a.ts < 10000) announce(a.msg, true); }
+  persist(); DB.push([], [a]); renderAlarms(); schedule();
+}
+function normSession(m){
+  const start = num(m.start), end = num(m.end);
+  return {start, end, dur: Number.isFinite(num(m.dur)) ? num(m.dur) : (end - start)/1000,
+    v0:num(m.v0), v1:num(m.v1), ah:parseAh(m), tmax:num(m.tmax), result: RESULTS[m.result] ? m.result : 'STOPPED'};
+}
+function addSession(m){
+  S.sessions.push(normSession(m));
+  if (S.sessions.length > 200) S.sessions.shift();
+  persist(); DB.push([S.sessions[S.sessions.length-1]], []); renderHistory();
+}
+function persist(){
+  if (settings.mode === 'demo') return;
+  store.set('sessions', S.sessions); store.set('alarms', S.alarms);
+}
+
+/* ---------- SQLite sunucusu (server.js) ---------- */
+const DB = {
+  on: !!(window.AKU_CFG && window.AKU_CFG.db), ok: null,
+  async req(path, body){
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const r = await fetch(path, body
+        ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:ctl.signal}
+        : {cache:'no-store', signal:ctl.signal});
+      if (!r.ok) throw new Error('HTTP '+r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  },
+  setOk(v){ if (this.ok !== v){ this.ok = v; renderHistory(); } },
+  active(){ return this.on && settings.mode !== 'demo'; },
+  push(sessions, alarms){
+    if (!this.active()) return Promise.resolve();
+    return this.req('/api/import', {sessions, alarms}).then(() => this.setOk(true), () => this.setOk(false));
+  },
+  async sync(){
+    if (!this.active()) return;
+    try {
+      const d = await this.req('/api/history');
+      const rs = (d.sessions || []).map(normSession), ra = (d.alarms || []).map(normAlarm);
+      const kA = a => a.ts+'|'+a.code+'|'+a.msg;
+      const haveS = new Set(rs.map(s => s.start)), haveA = new Set(ra.map(kA));
+      const missS = S.sessions.filter(s => Number.isFinite(s.start) && !haveS.has(s.start));
+      const missA = S.alarms.filter(a => !haveA.has(kA(a)));
+      S.sessions = rs.concat(missS).sort((a,b) => a.start - b.start).slice(-200);
+      S.alarms = ra.concat(missA).sort((a,b) => a.ts - b.ts).slice(-300);
+      persist(); renderHistory(); renderAlarms();
+      if (missS.length || missA.length) await this.push(missS, missA);   // sunucuda olmayan yerel kayıtları aktar
+      this.setOk(true);
+    } catch(e){ this.setOk(false); }
+  }
+};
+setInterval(() => { if (DB.ok === false) DB.sync(); }, 30000);
+
+/* ---------- Komutlar ---------- */
+const CMD_NAME = {start:'Başlat', stop:'Durdur', reset:'Hatayı sıfırla'};
+const CMD_DONE = {start:'Şarj başlatıldı.', stop:'Şarj durduruldu.', reset:'Hata sıfırlandı.'};
+function setMsg(text, cls){ const el = $('#cmdMsg'); el.textContent = text; el.className = cls || 'info'; }
+function send(cmd){
+  if (!src || !S.connected){ setMsg('ESP32 bağlı değil, komut gönderilemedi.', 'crit'); return; }
+  if (!src.send({cmd})){ setMsg('Komut gönderilemedi. Bağlantıyı kontrol edin.', 'crit'); return; }
+  S.pending = {cmd, at:Date.now()};
+  setMsg('“'+CMD_NAME[cmd]+'” komutu gönderildi, ESP32 onayı bekleniyor…', 'info');
+  clearTimeout(S.pendTimer);
+  S.pendTimer = setTimeout(() => {
+    if (S.pending && S.pending.cmd === cmd){
+      S.pending = null;
+      setMsg('ESP32 “'+CMD_NAME[cmd]+'” komutunu 5 saniye içinde onaylamadı. Cihazı ve bağlantıyı kontrol edin.', 'crit');
+      addAlarm({level:'warn', code:'KOMUT_ZAMAN_ASIMI', msg:'“'+CMD_NAME[cmd]+'” komutuna yanıt gelmedi.', src:'panel'});
+      renderControls();
+    }
+  }, 5000);
+  renderControls();
+}
+function onAck(m){
+  if (!S.pending || m.cmd !== S.pending.cmd) return;
+  if (m.ok === false){
+    S.pending = null; clearTimeout(S.pendTimer);
+    setMsg('ESP32 komutu reddetti: '+(m.reason || 'neden belirtilmedi.'), 'crit');
+    renderControls();
+  } else settle();
+}
+function settle(){
+  const c = S.pending.cmd;
+  S.pending = null; clearTimeout(S.pendTimer);
+  setMsg(CMD_DONE[c], 'ok');
+  renderControls();
+}
+
+/* ---------- WebSocket kaynağı ---------- */
+class WsSource {
+  constructor(h, url){ this.h = h; this.url = url; this.tries = 0; this.stopped = false; this.ws = null; this.rt = null; }
+  start(){ this.open(); }
+  open(){
+    if (this.stopped) return;
+    if (location.protocol === 'https:' && /^ws:/i.test(this.url)){
+      this.h.connecting(0, 'Bu sayfa HTTPS ile açıldığı için ws:// adresine bağlanılamaz. Paneli ESP32’nin ya da sunucunun kendi adresinden (http://) açın veya wss:// kullanın.');
+      this.retry(); return;
+    }
+    this.h.connecting(0);
+    try { this.ws = new WebSocket(this.url); }
+    catch(e){ this.h.connecting(0, 'Adres geçersiz: '+this.url); this.retry(); return; }
+    const ws = this.ws;
+    ws.onopen = () => { this.tries = 0; this.h.status(true); try { ws.send(JSON.stringify({cmd:'hello'})); } catch(e){} };
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err){ return; } this.h.message(m); };
+    ws.onclose = () => { if (this.ws !== ws) return; this.h.status(false); this.retry(); };
+    ws.onerror = () => { S.connErr = 'Bağlanılamadı: '+this.url+'. ESP32 açık mı, aynı ağda mısınız?'; };
+  }
+  retry(){
+    if (this.stopped) return;
+    clearTimeout(this.rt);
+    const d = Math.min(10000, 1000 * Math.pow(2, this.tries++));
+    this.h.connecting(d);
+    this.rt = setTimeout(() => this.open(), d);
+  }
+  send(o){
+    if (this.ws && this.ws.readyState === 1){ this.ws.send(JSON.stringify(o)); return true; }
+    return false;
+  }
+  stop(){
+    this.stopped = true; clearTimeout(this.rt);
+    if (this.ws){ const w = this.ws; this.ws = null; try { w.close(); } catch(e){} }
+  }
+}
+
+/* ---------- USB Seri Port kaynağı (Web Serial API) ---------- */
+class SerialSource {
+  constructor(h){
+    this.h = h; this.port = null; this.reader = null; this.writer = null; this.stopped = false;
+  }
+  async start(askPort = false){
+    this.stopped = false;
+    if (!('serial' in navigator)){
+      S.connErr = 'USB Seri Port kullanılamıyor. Chrome veya Edge kullanın ve sayfayı http://localhost üzerinden açın (dosyayı doğrudan çift tıklayarak açmayın).';
+      this.h.status(false);
+      return;
+    }
+    try {
+      if (askPort){
+        this.port = await navigator.serial.requestPort();
+      } else {
+        const ports = await navigator.serial.getPorts();
+        if (!ports.length){
+          S.connErr = 'USB port seçilmedi. “USB Port Seç” veya Ayarlar → Kaydet ve bağlan ile ESP32 COM portunu seçin.';
+          this.h.status(false);
+          return;
+        }
+        this.port = ports[0];
+      }
+      this.h.connecting(0);
+      if (!this.port.readable){
+        await this.port.open({ baudRate: 115200, bufferSize: 32768 });
+      }
+      this.h.status(true);
+      this.writer = this.port.writable ? this.port.writable.getWriter() : null;
+      this.send({cmd:'hello'});
+      await this.readLoop();
+    } catch(e){
+      if (!this.stopped){
+        S.connErr = 'USB bağlantı hatası: ' + (e && e.message ? e.message : e);
+        this.h.status(false);
+      }
+    }
+  }
+  async readLoop(){
+    const dec = new TextDecoder('utf-8', {fatal:false});
+    let buf = '';
+    try {
+      while (!this.stopped && this.port && this.port.readable){
+        this.reader = this.port.readable.getReader();
+        try {
+          while (!this.stopped){
+            const {value, done} = await this.reader.read();
+            if (done) break;
+            buf += dec.decode(value, {stream:true});
+            if (buf.length > 8192) buf = '';
+            let nl;
+            while ((nl = buf.indexOf('\n')) >= 0){
+              const line = buf.slice(0, nl).trim();
+              buf = buf.slice(nl + 1);
+              if (!line) continue;
+              try { this.h.message(JSON.parse(line)); } catch(err){}
+            }
+          }
+          break;
+        } catch(e){
+          const rec = e && (e.name === 'BufferOverrunError' || e.name === 'FramingError' || e.name === 'ParityError' || e.name === 'BreakError' || /overrun|framing|break|parity/i.test(e.message || ''));
+          if (!rec || this.stopped) throw e;
+          buf = '';
+          try { this.reader.releaseLock(); } catch(err){}
+          this.reader = null;
+          await new Promise(r => setTimeout(r, 30));
+        } finally {
+          try { if (this.reader) this.reader.releaseLock(); } catch(e){}
+          this.reader = null;
+        }
+      }
+    } finally {
+      try { if (this.writer){ this.writer.releaseLock(); this.writer = null; } } catch(e){}
+      try { if (this.port) await this.port.close(); } catch(e){}
+      this.port = null;
+      if (!this.stopped) this.h.status(false);
+    }
+  }
+  send(o){
+    if (!this.writer) return false;
+    try {
+      this.writer.write(new TextEncoder().encode(JSON.stringify(o) + '\n'));
+      return true;
+    } catch(e){ return false; }
+  }
+  async stop(){
+    this.stopped = true;
+    try { if (this.reader) await this.reader.cancel(); } catch(e){}
+    try { if (this.writer){ this.writer.releaseLock(); this.writer = null; } } catch(e){}
+    try { if (this.port) await this.port.close(); } catch(e){}
+    this.port = null;
+  }
+}
+
+/* ---------- Demo kaynağı: ESP32 + 12 V Akü simülasyonu ---------- */
+class DemoSource {
+  constructor(h){
+    this.h = h; this.cap = capAh(); this.iset = settings.iset;
+    this.soc = 0.15; this.T = 26; this.state = 'CC'; this.I = 0;
+    this.elapsed = 0; this.ah = 0;
+    this.sc = {heat:0, ntc:0, oc:0, drop:0}; this.derate = false; this.q = [];
+    this.sess = null; this.timer = null; this.lastV = 11.9;
+  }
+  chargeEmf(s){
+    const P = [[0,11.80],[.2,12.15],[.5,12.55],[.75,13.25],[.85,13.80],[.95,14.22],[1,14.40]];
+    s = clamp(s, 0, 1);
+    for (let k = 1; k < P.length; k++){
+      if (s <= P[k][0]){ const [a,va] = P[k-1], [b,vb] = P[k]; return va + (vb-va)*(s-a)/(b-a); }
+    }
+    return LIM.vFull;
+  }
+  restV(s){ return 11.75 + 1.00 * clamp(s, 0, 1); }
+  start(){
+    const now = Date.now();
+    this.seedHistory(now);
+    this.sess = {start: now - 90 * 1000, v0:null, tmax:-Infinity};
+    for (let k = 90; k >= 1; k--){ const tel = this.step(); tel.ts = now - k*1000; this.h.message(tel); }
+    this.h.message({type:'alarm', ts: now - 90000, level:'info', code:'SARJ_BASLADI', msg:'Şarj kullanıcı komutuyla başlatıldı.'});
+    this.h.status(true);
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+  stop(){ clearInterval(this.timer); }
+  out(m){ if (this.sc.drop > 0) this.q.push(m); else this.h.message(m); }
+  alarm(level, code, msg){ this.out({type:'alarm', level, code, msg}); }
+  tick(){
+    const tel = this.step();
+    if (this.sc.drop > 0){
+      this.sc.drop--;
+      if (this.sc.drop > 0) return;
+      this.h.status(true);
+      const q = this.q; this.q = [];
+      q.forEach(m => this.h.message(m));
+      if (charging(this.state)) this.h.message({type:'alarm', level:'info', code:'YEREL_KONTROL', msg:'Bağlantı kesintisi sırasında şarj ESP32 tarafından güvenli şekilde sürdürüldü.'});
+    }
+    this.h.message(tel);
+  }
+  step(){
+    const dt = 200, R = 0.12;           // 1 gerçek saniye = 200 simülasyon saniyesi
+    if (this.sc.heat > 0) this.sc.heat--;
+    if (this.sc.ntc > 0) this.sc.ntc--;
+    const ch = charging(this.state);
+    let I = 0, v = this.restV(this.soc);
+    if (ch){
+      const emf = this.chargeEmf(this.soc);
+      const lim = this.iset * (this.derate ? 0.5 : 1);
+      I = lim; v = emf + I*R;
+      if (this.state === 'CV' || v >= LIM.vFull){
+        this.state = 'CV';
+        I = clamp((LIM.vFull - emf)/R, 0, lim); v = emf + I*R;
+      }
+      if (this.sc.oc > 0){ I = this.iset * 1.6; v = emf + I*R; this.sc.oc--; }
+      this.soc = Math.min(1, this.soc + I*dt/3600/this.cap);
+      this.ah += I*dt/3600; this.elapsed += dt;
+    }
+    this.I = I;
+    const load = this.iset > 0 ? I / this.iset : 0;
+    const target = 24 + 8*load*load + (this.sc.heat > 0 ? 42 : 0);
+    this.T += (target - this.T) * (this.sc.heat > 0 ? 0.04 : 0.05);
+    const n = a => (Math.random() - 0.5) * 2 * a;
+    const vRead = v + n(0.012);
+    this.lastV = vRead;
+    const iRead = I > 0 ? Math.max(0, I + n(0.03)) : Math.abs(n(0.01));
+    const tRead = this.sc.ntc > 0 ? null : this.T + n(0.12);
+    if (this.sess){
+      if (this.sess.v0 == null) this.sess.v0 = vRead;
+      if (tRead != null) this.sess.tmax = Math.max(this.sess.tmax, tRead);
+    }
+    if (ch) this.safety(vRead, iRead, tRead);
+    if (this.state === 'CV' && I < 0.03*this.cap && this.sc.oc === 0)
+      this.finish('DONE', vRead, 'Şarj tamamlandı: akım 0,03C altına düştü ('+fmt(I,2)+' A), akü '+fmt(vRead,2)+' V.');
+    return {type:'telemetry', v:+vRead.toFixed(2), i:+iRead.toFixed(2), t: tRead == null ? null : +tRead.toFixed(2),
+      state:this.state, soc:Math.round(this.soc*100),
+      ah:+this.ah.toFixed(2), elapsed:Math.round(this.elapsed), iset:this.iset};
+  }
+  safety(v, i, t){
+    if (t == null) return this.fault('NTC_ARIZA', 'Sıcaklık sensörü okunamıyor (NTC açık devre). Güvenlik için şarj durduruldu.', v);
+    if (t >= LIM.tCrit) return this.fault('SICAKLIK_KRITIK', 'Akü sıcaklığı '+fmt(t,1)+' °C ile 55 °C kritik sınırını aştı. Şarj durduruldu.', v);
+    if (t < LIM.tMin) return this.fault('SICAKLIK_DUSUK', 'Akü sıcaklığı 0 °C altında. Güvenlik için şarj durduruldu.', v);
+    if (i > this.iset*1.25) return this.fault('ASIRI_AKIM', 'Şarj akımı '+fmt(i,2)+' A ölçüldü, sınır '+fmt(this.iset*1.25,2)+' A. Şarj durduruldu.', v);
+    if (v > LIM.vMax) return this.fault('ASIRI_GERILIM', 'Akü gerilimi '+fmt(v,2)+' V oldu (sınır 15,0 V). Şarj durduruldu.', v);
+    if (t >= LIM.tWarn && !this.derate){
+      this.derate = true;
+      this.alarm('warn', 'SICAKLIK_UYARI', 'Sıcaklık '+fmt(t,1)+' °C, uyarı bölgesine girildi. Şarj akımı yarıya düşürüldü.');
+    } else if (t < LIM.tWarn - 3 && this.derate){
+      this.derate = false;
+      this.alarm('info', 'SICAKLIK_NORMAL', 'Sıcaklık '+fmt(t,1)+' °C ile normale döndü. Tam akıma geçildi.');
+    }
+  }
+  fault(code, msg, v){
+    this.sc.heat = 0; this.sc.oc = 0; this.derate = false;
+    this.alarm('crit', code, msg);
+    this.finish('FAULT', v);
+  }
+  finish(result, v, msg){
+    this.state = result === 'DONE' ? 'DONE' : result === 'FAULT' ? 'FAULT' : 'IDLE';
+    if (msg) this.alarm('info', 'SARJ_TAMAM', msg);
+    if (this.sess){
+      this.out({type:'session', start:this.sess.start, end:Date.now(), dur:this.elapsed, v0:this.sess.v0, v1:v,
+        ah:+this.ah.toFixed(2), tmax:this.sess.tmax, result});
+      this.sess = null;
+    }
+  }
+  send(o){
+    if (this.sc.drop > 0) return false;
+    setTimeout(() => this.cmd(o.cmd), 350);
+    return true;
+  }
+  cmd(c){
+    const ack = (ok, reason) => this.out({type:'ack', cmd:c, ok, reason});
+    if (c === 'start'){
+      if (this.state === 'FAULT') return ack(false, 'Önce hatayı sıfırlayın.');
+      if (charging(this.state)) return ack(false, 'Şarj zaten sürüyor.');
+      if (this.soc >= 0.985) return ack(false, 'Akü zaten dolu. Denemek için “Boş akü bağla” senaryosunu kullanın.');
+      if (this.sc.ntc > 0) return ack(false, 'Sıcaklık sensörü okunamıyor.');
+      if (this.T >= LIM.tWarn) return ack(false, 'Akü 45 °C üzerinde, soğumasını bekleyin.');
+      this.state = 'CC'; this.elapsed = 0; this.ah = 0; this.derate = false;
+      this.sess = {start:Date.now(), v0:null, tmax:-Infinity};
+      this.alarm('info', 'SARJ_BASLADI', 'Şarj kullanıcı komutuyla başlatıldı.');
+      return ack(true);
+    }
+    if (c === 'stop'){
+      if (!charging(this.state)) return ack(false, 'Şarj zaten kapalı.');
+      this.alarm('info', 'SARJ_DURDURULDU', 'Şarj kullanıcı komutuyla durduruldu.');
+      this.finish('STOPPED', this.lastV);
+      return ack(true);
+    }
+    if (c === 'reset'){
+      if (this.state !== 'FAULT') return ack(true);
+      if (this.sc.ntc > 0) return ack(false, 'Sıcaklık sensörü hâlâ okunamıyor.');
+      if (this.T >= 40) return ack(false, 'Sıcaklık '+fmt(this.T,1)+' °C. Sıfırlamak için 40 °C altına inmesi gerekiyor.');
+      this.state = 'IDLE';
+      this.alarm('info', 'HATA_SIFIRLANDI', 'Hata kullanıcı tarafından sıfırlandı.');
+      return ack(true);
+    }
+  }
+  scenario(k){
+    const ch = charging(this.state);
+    if (k === 'heat'){ this.sc.heat = 60; return ch ? 'Akü ısıtılıyor. Önce uyarı, sonra kritik sınırı izleyin.' : 'Akü ısıtılıyor. Şarj kapalı olduğu için yalnızca uyarı gösterilir; tepkiyi görmek için şarjı başlatın.'; }
+    if (k === 'ntc'){ this.sc.ntc = 12; return 'Sıcaklık sensörü 12 saniyeliğine devre dışı bırakıldı.'; }
+    if (k === 'oc'){ if (!ch) return 'Aşırı akım senaryosu yalnızca şarj sırasında çalışır.'; this.sc.oc = 1; return 'Akımda ani yükselme oluşturuldu.'; }
+    if (k === 'drop'){ if (this.sc.drop > 0) return 'Kesinti zaten sürüyor.'; this.sc.drop = 8; this.h.status(false); return 'Bağlantı 8 saniyeliğine kesildi.'; }
+    if (k === 'empty'){
+      if (ch) return 'Önce şarjı durdurun.';
+      this.soc = 0.15; this.T = 25; this.state = 'IDLE'; this.derate = false;
+      this.alarm('info', 'YENI_AKU', 'Demo: deşarj olmuş 12 V akü bağlandı (%15).');
+      return 'Boş akü bağlandı. Şimdi şarjı başlatabilirsiniz.';
+    }
+    return '';
+  }
+  seedHistory(now){
+    const day = 86400000;
+    const ss = [
+      {start: now - 2*day - 9.5*3600e3, dur:32400, v0:11.82, v1:14.40, ah:48.6, tmax:34.2, result:'DONE'},
+      {start: now - day - 5.1*3600e3, dur:7800, v0:12.05, v1:13.45, ah:12.4, tmax:31.8, result:'STOPPED'},
+      {start: now - day - 1.4*3600e3, dur:11400, v0:11.74, v1:14.12, ah:17.8, tmax:55.4, result:'FAULT'}
+    ];
+    ss.forEach(s => { s.end = s.start + s.dur*1000; this.h.message(Object.assign({type:'session'}, s)); });
+    const f = ss[2];
+    [
+      {ts: ss[0].end, level:'info', code:'SARJ_TAMAM', msg:'Şarj tamamlandı: akım 0,03C altına düştü (1,80 A), akü 14,40 V.'},
+      {ts: ss[1].end, level:'info', code:'SARJ_DURDURULDU', msg:'Şarj kullanıcı komutuyla durduruldu.'},
+      {ts: f.end - 420000, level:'warn', code:'SICAKLIK_UYARI', msg:'Sıcaklık 45,2 °C, uyarı bölgesine girildi. Şarj akımı yarıya düşürüldü.'},
+      {ts: f.end, level:'crit', code:'SICAKLIK_KRITIK', msg:'Akü sıcaklığı 55,4 °C ile 55 °C kritik sınırını aştı. Şarj durduruldu.'},
+      {ts: f.end + 900000, level:'info', code:'HATA_SIFIRLANDI', msg:'Hata kullanıcı tarafından sıfırlandı.'}
+    ].forEach(a => this.h.message(Object.assign({type:'alarm'}, a)));
+    S.lastCrit = null;
+  }
+}
+
+/* ---------- Ekrana yazma ---------- */
+let raf = 0;
+function schedule(){ if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderAll(); }); }
+function renderAll(){ renderConn(); renderStatus(); renderControls(); renderTiles(); renderCharts(); }
+
+function announce(text, urgent){
+  const el = urgent ? $('#srAssert') : $('#srPolite');
+  el.textContent = ''; setTimeout(() => { el.textContent = text; }, 50);
+}
+
+function renderConn(){
+  const p = $('#connPill'); let cls, txt;
+  if (settings.mode === 'demo'){ cls = S.connected ? 'info-c' : 'crit-c'; txt = S.connected ? 'Demo modu' : 'Bağlantı yok (demo)'; }
+  else if (S.connected){ cls = 'ok-c'; txt = 'ESP32 bağlı'; }
+  else if (S.connecting){
+    const s = Math.ceil((S.retryAt - Date.now())/1000);
+    cls = 'warn-c'; txt = s > 0 ? 'Bağlantı yok · '+s+' sn sonra tekrar' : 'Bağlanıyor…';
+  } else { cls = 'crit-c'; txt = 'Bağlantı yok'; }
+  p.className = 'pill '+cls; p.textContent = txt;
+  $('#lastSeen').textContent = S.lastSeen ? clock(S.lastSeen) : 'henüz yok';
+  $('#lastAgo').textContent = S.lastSeen ? '('+ago(Date.now() - S.lastSeen)+')' : '';
+  const ub = $('#btnUsb');
+  if (ub) ub.hidden = !(settings.mode === 'serial' && !S.connected);
+}
+
+const ICONS = {
+  ok:'<circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/>',
+  warn:'<path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  crit:'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/>'
+};
+function statusInfo(){
+  const t = S.tel;
+  const stale = S.connected && S.lastSeen && Date.now() - S.lastSeen > 5000;
+  if (!S.connected){
+    let text = S.connErr ? S.connErr+' ' : '';
+    text += (S.lastSeen ? 'Son veri '+ago(Date.now() - S.lastSeen)+' geldi. ' : '') + 'Uzaktan komut gönderilemez; şarj sürüyorsa cihazdaki korumalar çalışmaya devam eder.';
+    return {cls:'crit', title: S.everConnected ? 'ESP32 bağlantısı kesildi' : 'ESP32 ile bağlantı yok', text};
+  }
+  if (stale) return {cls:'warn', title:'ESP32 veri göndermiyor', text:'Bağlantı açık ama 5 saniyedir ölçüm gelmedi. Cihazı kontrol edin.'};
+  if (!t) return {cls:'info', title:'İlk ölçüm bekleniyor', text:'ESP32 bağlandı.'};
+  const ch = charging(t.state);
+  if (t.state === 'FAULT') return {cls:'crit', title:'Hata: şarj durduruldu', text:(S.lastCrit ? S.lastCrit.msg+' ' : '')+'Sorunu giderdikten sonra “Hatayı sıfırla” ile devam edin.'};
+  if (!Number.isFinite(t.t)) return {cls:'crit', title:'Sıcaklık okunamıyor', text:'NTC sensöründen geçerli değer gelmiyor. Kabloyu ve bağlantıyı kontrol edin.'};
+  if (t.t >= LIM.tCrit) return {cls:'crit', title:'Sıcaklık kritik: '+fmt(t.t,1)+' °C', text:'Aküyü güvenli ve havalandırılan bir alanda soğumaya bırakın.'};
+  if (t.t >= LIM.tWarn) return {cls:'warn', title:'Sıcaklık uyarı bölgesinde: '+fmt(t.t,1)+' °C',
+    text: ch ? 'Şarj akımı düşürüldü. 55 °C üzerinde şarj otomatik olarak durur.' : 'Akü soğuyana kadar şarjı başlatmayın.'};
+  if (t.t < LIM.tMin) return {cls:'warn', title:'Sıcaklık 0 °C altında', text:'12 V aküler 0 °C altında standart akımla şarj edilmemelidir.'};
+  if (ch) return {cls:'ok', title:'Şarj ediliyor · '+STATES[t.state].label,
+    text:'Tüm değerler güvenli aralıkta. '+(t.state === 'CC' ? 'Gerilim 14,4 V’a ulaşınca sabit gerilim (emilim) aşamasına geçilir.' : 'Akım 0,03C altına düşünce şarj biter.')};
+  if (t.state === 'DONE') return {cls:'ok', title:'Şarj tamamlandı', text:'Akü '+fmt(t.v,2)+' V. Bağlantıyı ayırabilirsiniz.'};
+  return {cls:'info', title:'Beklemede', text:'Şarj kapalı. Başlatmak için “Şarjı başlat” düğmesini kullanın.'};
+}
+function renderStatus(){
+  const s = statusInfo();
+  $('#statusCard').className = 'card status '+s.cls;
+  $('#statusIcon').innerHTML = ICONS[s.cls];
+  $('#statusTitle').textContent = s.title;
+  $('#statusText').textContent = s.text;
+  if (s.title !== S.lastTitle){ S.lastTitle = s.title; if (s.cls !== 'crit') announce(s.title, false); }
+}
+
+function renderControls(){
+  const st = S.tel ? S.tel.state : 'IDLE', ch = charging(st), busy = !!S.pending, on = S.connected;
+  const bs = $('#btnStart'), bp = $('#btnStop'), br = $('#btnReset');
+  bs.disabled = !on || busy || ch || st === 'FAULT';
+  bp.disabled = !on || busy || !ch;
+  br.hidden = st !== 'FAULT'; br.disabled = !on || busy;
+  bs.querySelector('span').textContent = busy && S.pending.cmd === 'start' ? 'Gönderiliyor…' : 'Şarjı başlat';
+  bp.querySelector('span').textContent = busy && S.pending.cmd === 'stop' ? 'Gönderiliyor…' : 'Şarjı durdur';
+  let hint = '';
+  if (!on) hint = 'Komut göndermek için ESP32 bağlantısı gerekli.';
+  else if (st === 'FAULT') hint = 'Hata sıfırlanmadan şarj başlatılamaz.';
+  else if (ch) hint = 'Şarj sürüyor.';
+  $('#ctlHint').textContent = hint;
+}
+
+function renderTiles(){
+  const t = S.tel;
+  if (!t) return;
+  const is = iset();
+  $('#vVal').textContent = fmt(t.v, 2);
+  $('#vSub').textContent = charging(t.state) ? 'Hedef emilim 14,4 V · Sınır 15,0 V' : '12,7 V dinlenme · 14,4 V tam şarj';
+  $('#vBar').style.width = clamp((t.v - LIM.vEmpty)/(LIM.vFull - LIM.vEmpty), 0, 1)*100+'%';
+
+  $('#iVal').textContent = fmt(t.i, 2);
+  $('#iSub').textContent = 'Ayar '+fmt(is, 2)+' A · şu an '+fmt(t.i/capAh(), 2)+'C';
+  $('#iBar').style.width = clamp(t.i/is, 0, 1)*100+'%';
+  $('#iBar').style.background = t.i > is*1.05 ? 'var(--crit)' : '';
+  $('#iScaleMax').textContent = fmt(is, 1)+' A';
+
+  const tc = $('#tChip');
+  if (!Number.isFinite(t.t)){
+    $('#tVal').textContent = '—'; tc.className = 'chip crit-c'; tc.textContent = 'Sensör hatası';
+    $('#tMark').style.display = 'none';
+  } else {
+    $('#tVal').textContent = fmt(t.t, 1);
+    const z = t.t >= LIM.tCrit ? ['crit-c','Kritik'] : t.t >= LIM.tWarn ? ['warn-c','Uyarı'] : t.t < LIM.tMin ? ['warn-c','Çok soğuk'] : ['ok-c','Normal'];
+    tc.className = 'chip '+z[0]; tc.textContent = z[1];
+    const m = $('#tMark'); m.style.display = ''; m.style.left = clamp(t.t/70, 0, 1)*100+'%';
+  }
+
+  const s = STATES[t.state];
+  $('#sVal').textContent = s.label;
+  const sc = $('#sChip'); sc.className = 'chip '+s.cls+'-c'; sc.textContent = s.chip;
+  const bits = ['Doluluk (tahmini) %'+(Number.isFinite(t.soc) ? Math.round(t.soc) : '—')];
+  if (charging(t.state) || t.state === 'DONE'){
+    if (Number.isFinite(t.elapsed)) bits.push('Süre '+dur(t.elapsed));
+    if (Number.isFinite(t.ah)) bits.push(fmt(t.ah, 2)+' Ah yüklendi');
+  }
+  $('#sSub').textContent = bits.join(' · ');
+  $('#socBar').style.width = clamp(Number.isFinite(t.soc) ? t.soc : 0, 0, 100)+'%';
+}
+
+/* ---------- Grafikler (canvas) ---------- */
+const CHARTS = [
+  {key:'v', el:'#chV', now:'#chVNow', sum:'#sumV', name:'Gerilim', unit:'V', d:2,
+    min:() => 10.5, max:() => 15,
+    lines:() => [{y:14.4, label:'Emilim 14,4 V', c:'--ok'}], bands:() => []},
+  {key:'i', el:'#chI', now:'#chINow', sum:'#sumI', name:'Akım', unit:'A', d:2,
+    min:() => 0, max:() => Math.max(8, Math.ceil(iset()*1.4)),
+    lines:() => [{y:iset(), label:'Ayar '+fmt(iset(),1)+' A', c:'--ink-2'}], bands:() => []},
+  {key:'t', el:'#chT', now:'#chTNow', sum:'#sumT', name:'Sıcaklık', unit:'°C', d:1,
+    min:() => 15, max:() => 65,
+    lines:() => [{y:45, label:'Uyarı 45 °C', c:'--warn'}, {y:55, label:'Kritik 55 °C', c:'--crit'}],
+    bands:() => [{from:45, to:55, c:'--warn'}, {from:55, to:1e9, c:'--crit'}]}
+];
+function niceStep(x){ const e = Math.pow(10, Math.floor(Math.log10(x))), f = x/e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10)*e; }
+function winLabel(){ return S.win >= 60 ? 'son '+(S.win/60)+' dk' : 'son '+S.win+' sn'; }
+
+function hexAlpha(hex, a){
+  const m = hex.match(/^#([0-9a-f]{6})$/i);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';
+}
+
+function drawChart(cfg){
+  const cv = $(cfg.el);
+  const r = cv.getBoundingClientRect();
+  if (r.width < 10) return;
+  const dpr = window.devicePixelRatio || 1, W = r.width, Hh = r.height;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(Hh*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(Hh*dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+  const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
+  const mono = css.getPropertyValue('--font-mono');
+  const now = Date.now(), t0 = now - S.win*1000;
+  const pts = S.series[cfg.key].filter(p => p.ts >= t0);
+  const vals = pts.map(p => p.val).filter(Number.isFinite);
+  let lo = cfg.min(), hi = cfg.max();
+  if (vals.length){ lo = Math.min(lo, Math.floor(Math.min.apply(null, vals))); hi = Math.max(hi, Math.ceil(Math.max.apply(null, vals))); }
+  const L = 46, Rm = 10, T = 8, B = 22, pw = W - L - Rm, ph = Hh - T - B;
+  const X = ts => L + (ts - t0)/(S.win*1000)*pw;
+  const Y = v => T + (1 - (v - lo)/(hi - lo))*ph;
+
+  cfg.bands().forEach(b => {
+    const top = Y(Math.min(b.to, hi)), bot = Y(Math.max(b.from, lo));
+    if (bot > top){ g.globalAlpha = 0.08; g.fillStyle = col(b.c); g.fillRect(L, top, pw, bot - top); g.globalAlpha = 1; }
+  });
+
+  const step = niceStep((hi - lo)/4), dec = step < 1 ? 1 : 0;
+  g.font = '11px '+mono; g.fillStyle = col('--ink-2'); g.strokeStyle = col('--line'); g.lineWidth = 1;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step){
+    const y = Math.round(Y(v)) + 0.5;
+    g.setLineDash(v <= lo + 1e-9 ? [] : [2, 3]);
+    g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
+    g.fillText(fmt(v, dec), L - 6, y);
+  }
+  g.setLineDash([]);
+  const xs = S.win <= 60 ? 15 : S.win <= 300 ? 60 : 300;
+  g.textBaseline = 'top';
+  for (let s = 0; s <= S.win; s += xs){
+    const x = L + pw - s/S.win*pw;
+    g.textAlign = s === 0 ? 'right' : s === S.win ? 'left' : 'center';
+    g.fillText(s === 0 ? 'şimdi' : '−'+(s >= 60 ? (s/60)+' dk' : s+' sn'), x, T + ph + 6);
+  }
+
+  cfg.lines().forEach(l => {
+    if (l.y < lo || l.y > hi) return;
+    const y = Math.round(Y(l.y)) + 0.5, c = col(l.c);
+    g.strokeStyle = c; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = c; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.font = '600 11px '+mono;
+    g.fillText(l.label, L + 6, y - 3);
+    g.font = '11px '+mono;
+  });
+
+  // Seriyi boşluklarda (veri yok / sensör hatası) böl
+  const segs = []; let cur = [], prev = null;
+  pts.forEach(p => {
+    if (!Number.isFinite(p.val) || (prev && p.ts - prev.ts > 3500)){ if (cur.length) segs.push(cur); cur = []; }
+    if (Number.isFinite(p.val)) cur.push(p);
+    prev = p;
+  });
+  if (cur.length) segs.push(cur);
+  const acc = col('--accent');
+  const grad = g.createLinearGradient(0, T, 0, T + ph);
+  grad.addColorStop(0, hexAlpha(acc, 0.16));
+  grad.addColorStop(1, hexAlpha(acc, 0));
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  segs.forEach(sg => {
+    if (sg.length < 2) return;
+    g.beginPath(); g.moveTo(X(sg[0].ts), Y(sg[0].val));
+    sg.forEach(p => g.lineTo(X(p.ts), Y(p.val)));
+    g.lineTo(X(sg[sg.length-1].ts), T + ph); g.lineTo(X(sg[0].ts), T + ph); g.closePath();
+    g.fillStyle = grad; g.fill();
+    g.beginPath(); g.moveTo(X(sg[0].ts), Y(sg[0].val));
+    sg.forEach(p => g.lineTo(X(p.ts), Y(p.val)));
+    g.strokeStyle = acc; g.lineWidth = 1.75; g.lineJoin = 'round'; g.stroke();
+  });
+  g.restore();
+  const last = pts.length ? pts[pts.length-1] : null;
+  if (last && Number.isFinite(last.val)){
+    g.beginPath(); g.arc(X(last.ts), Y(last.val), 3.5, 0, Math.PI*2);
+    g.fillStyle = acc; g.fill(); g.lineWidth = 1.75; g.strokeStyle = col('--surface'); g.stroke();
+  }
+
+  const lastTxt = last ? (Number.isFinite(last.val) ? fmt(last.val, cfg.d)+' '+cfg.unit : 'okunamıyor') : '—';
+  $(cfg.now).textContent = lastTxt;
+  let sum = 'Henüz veri yok.';
+  if (vals.length){
+    sum = 'En düşük '+fmt(Math.min.apply(null, vals), cfg.d)+' · en yüksek '+fmt(Math.max.apply(null, vals), cfg.d)+' '+cfg.unit+' ('+winLabel()+')';
+  }
+  $(cfg.sum).textContent = sum;
+  cv.setAttribute('aria-label', cfg.name+' grafiği, '+winLabel()+'. Son değer '+lastTxt+'. '+sum);
+}
+function renderCharts(){ CHARTS.forEach(drawChart); }
+
+/* ---------- Geçmiş ve kayıtlar ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderHistory(){
+  const body = $('#histBody');
+  const note = $('#histNote');
+  $('#allRecs').style.display = (DB.on && settings.mode !== 'demo') ? '' : 'none';
+  note.textContent = settings.mode === 'demo' ? 'Demo modunda örnek kayıtlar gösterilir. Gerçek cihazda kayıtlar ESP32 veya sunucudan (SQLite) gelir.'
+    : !DB.on ? '' : DB.ok === false ? 'Veritabanı sunucusuna ulaşılamıyor. Kayıtlar şimdilik yalnızca bu tarayıcıda tutuluyor, bağlantı gelince otomatik aktarılır.'
+    : DB.ok ? 'Kayıtlar sunucudaki SQLite veritabanında saklanıyor.' : '';
+  note.style.color = (settings.mode !== 'demo' && DB.on && DB.ok === false) ? 'var(--warn)' : '';
+  if (!S.sessions.length){ body.innerHTML = '<tr><td colspan="7" class="empty">Henüz tamamlanmış şarj kaydı yok.</td></tr>'; return; }
+  body.innerHTML = S.sessions.slice().sort((a,b) => b.start - a.start).map(s => {
+    const r = RESULTS[s.result];
+    return '<tr><td>'+esc(dateTime(s.start))+'</td><td><span class="chip '+r.c+'">'+r.t+'</span></td>'+
+      '<td class="num">'+dur(s.dur)+'</td><td class="num">'+fmt(s.v0,2)+' V</td><td class="num">'+fmt(s.v1,2)+' V</td>'+
+      '<td class="num">'+fmt(s.ah,2)+' Ah</td><td class="num">'+fmt(s.tmax,1)+' °C</td></tr>';
+  }).join('');
+}
+function renderAlarms(){
+  const list = $('#alList');
+  const counts = {all:S.alarms.length, crit:0, warn:0, info:0};
+  S.alarms.forEach(a => counts[a.level]++);
+  document.querySelectorAll('#alSeg button').forEach(b => {
+    const f = b.dataset.f, base = {all:'Tümü', crit:'Kritik', warn:'Uyarı', info:'Bilgi'}[f];
+    b.textContent = base+' ('+counts[f]+')';
+    b.setAttribute('aria-pressed', String(f === S.filter));
+  });
+  const rows = S.alarms.filter(a => S.filter === 'all' || a.level === S.filter).slice().sort((a,b) => b.ts - a.ts).slice(0, 150);
+  if (!rows.length){ list.innerHTML = '<li class="empty">Bu filtrede kayıt yok.</li>'; return; }
+  list.innerHTML = rows.map(a => {
+    const L = LEVELS[a.level];
+    return '<li><time datetime="'+new Date(a.ts).toISOString()+'">'+esc(shortTime(a.ts))+'</time>'+
+      '<span class="chip '+L.c+'">'+L.t+'</span>'+
+      '<div class="msg">'+(a.code ? '<code>'+esc(a.code)+'</code>' : '')+esc(a.msg)+(a.src === 'panel' ? '<span class="src">(panel)</span>' : '')+'</div></li>';
+  }).join('');
+}
+
+const csvNum = (x, d) => Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '';
+const csvTxt = s => '"'+String(s).replace(/"/g, '""')+'"';
+async function copyText(text, outSel){
+  const out = $(outSel);
+  try { await navigator.clipboard.writeText(text); out.textContent = 'Kopyalandı'; }
+  catch(e){ out.textContent = 'Kopyalanamadı. Tarayıcı panoya erişime izin vermiyor.'; out.style.color = 'var(--crit)'; }
+  setTimeout(() => { out.textContent = ''; out.style.color = ''; }, 3000);
+}
+function histCsv(){
+  const rows = [['Başlangıç','Bitiş','Süre (sn)','Başl. V','Bitiş V','Yüklenen Ah','Maks. °C','Sonuç'].join(';')];
+  S.sessions.forEach(s => rows.push([dateTime(s.start), Number.isFinite(s.end) ? dateTime(s.end) : '', Math.round(s.dur), csvNum(s.v0,2), csvNum(s.v1,2), csvNum(s.ah,2), csvNum(s.tmax,1), RESULTS[s.result].t].join(';')));
+  return rows.join('\n');
+}
+function alCsv(){
+  const rows = [['Zaman','Seviye','Kod','Mesaj','Kaynak'].join(';')];
+  S.alarms.forEach(a => rows.push([dateTime(a.ts)+':'+pad(new Date(a.ts).getSeconds()), LEVELS[a.level].t, a.code, csvTxt(a.msg), a.src].join(';')));
+  return rows.join('\n');
+}
+function downloadCsv(text, name, outSel){
+  const out = $(outSel);
+  try {
+    const url = URL.createObjectURL(new Blob(['\ufeff'+text], {type:'text/csv;charset=utf-8'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    out.textContent = 'İndirildi: '+name; out.style.color = '';
+  } catch(e){ out.textContent = 'İndirilemedi. “CSV olarak kopyala” düğmesini kullanın.'; out.style.color = 'var(--crit)'; }
+  setTimeout(() => { out.textContent = ''; out.style.color = ''; }, 4000);
+}
+const stamp = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+$('#copyHist').addEventListener('click', () => copyText(histCsv(), '#histCopied'));
+$('#copyAl').addEventListener('click', () => copyText(alCsv(), '#alCopied'));
+$('#dlHist').addEventListener('click', () => downloadCsv(histCsv(), 'sarj-oturumlari-'+stamp()+'.csv', '#histCopied'));
+$('#dlAl').addEventListener('click', () => downloadCsv(alCsv(), 'alarmlar-'+stamp()+'.csv', '#alCopied'));
+
+/* ---------- Olaylar ---------- */
+$('#winSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.win = Number(b.dataset.win);
+  document.querySelectorAll('#winSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderCharts();
+});
+$('#alSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.filter = b.dataset.f; renderAlarms();
+});
+document.querySelectorAll('[data-scn]').forEach(b => b.addEventListener('click', () => {
+  if (!(src instanceof DemoSource)) return;
+  $('#scenMsg').textContent = src.scenario(b.dataset.scn);
+  schedule();
+}));
+
+function openDlg(d){ if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+function closeDlg(d){ if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+
+const startDlg = $('#startDlg');
+const chkUpdate = () => { $('#startOk').disabled = !($('#chkPol').checked && $('#chkSafe').checked); };
+$('#chkPol').addEventListener('change', chkUpdate);
+$('#chkSafe').addEventListener('change', chkUpdate);
+$('#btnStart').addEventListener('click', () => {
+  if (!startDlg.showModal){ send('start'); return; }
+  $('#chkPol').checked = false; $('#chkSafe').checked = false; chkUpdate();
+  openDlg(startDlg); $('#chkPol').focus();
+});
+$('#startCancel').addEventListener('click', () => closeDlg(startDlg));
+$('#startOk').addEventListener('click', () => { closeDlg(startDlg); send('start'); $('#btnStop').focus(); });
+$('#btnStop').addEventListener('click', () => send('stop'));
+$('#btnReset').addEventListener('click', () => send('reset'));
+
+const setDlg = $('#setDlg');
+function wsWarnUpdate(){
+  const ws = $('#mWs').checked, ser = $('#mSerial').checked, url = $('#wsUrl').value.trim();
+  let msg = '';
+  if (ws && location.protocol === 'https:' && /^ws:/i.test(url)){
+    msg = 'Dikkat: bu sayfa HTTPS ile açık; tarayıcı ws:// bağlantısına izin vermez. Paneli ESP32’nin kendi adresinden açın.';
+  } else if (ser && !('serial' in navigator)){
+    msg = 'Dikkat: USB Seri Port yalnızca Chrome/Edge ile http://localhost veya https:// üzerinden açıldığında çalışır.';
+  }
+  $('#wsWarn').textContent = msg;
+  $('#wsWarn').style.color = 'var(--warn)';
+  $('#wsUrl').disabled = !ws;
+}
+$('#btnUsb').addEventListener('click', () => restart(true));
+$('#btnSettings').addEventListener('click', () => {
+  $(settings.mode === 'ws' ? '#mWs' : settings.mode === 'serial' ? '#mSerial' : '#mDemo').checked = true;
+  $('#wsUrl').value = settings.wsUrl; $('#cap').value = settings.capacity; $('#iset').value = settings.iset;
+  wsWarnUpdate(); openDlg(setDlg);
+});
+['#mDemo', '#mWs', '#mSerial', '#wsUrl'].forEach(s => $(s).addEventListener('input', wsWarnUpdate));
+$('#setCancel').addEventListener('click', () => closeDlg(setDlg));
+$('#setForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const cap = Number($('#cap').value), is = Number($('#iset').value);
+  settings.mode = $('#mWs').checked ? 'ws' : $('#mSerial').checked ? 'serial' : 'demo';
+  settings.wsUrl = $('#wsUrl').value.trim() || defaultWs();
+  if (cap >= 1 && cap <= 250) settings.capacity = cap;
+  if (is >= 0.5 && is <= 30) settings.iset = is;
+  store.set('settings', settings);
+  closeDlg(setDlg);
+  restart(true);
+});
+
+/* ---------- Başlat ---------- */
+async function restart(askPort = false){
+  if (src) await src.stop();
+  Object.assign(S, {tel:null, lastSeen:0, connected:false, connecting:false, everConnected:false, connErr:'',
+    series:{v:[], i:[], t:[]}, pending:null, lastCrit:null, lastTitle:''});
+  clearTimeout(S.pendTimer);
+  S.sessions = settings.mode !== 'demo' ? store.get('sessions', []) : [];
+  S.alarms = settings.mode !== 'demo' ? store.get('alarms', []) : [];
+  setMsg('', 'info'); $('#scenMsg').textContent = '';
+  $('#scenCard').hidden = settings.mode !== 'demo';
+  renderHistory(); renderAlarms();
+  DB.sync();
+  src = settings.mode === 'demo' ? new DemoSource(H)
+      : settings.mode === 'serial' ? new SerialSource(H)
+      : new WsSource(H, settings.wsUrl);
+  src.start(askPort);
+  renderAll();
+}
+window.addEventListener('resize', () => schedule());
+setInterval(() => schedule(), 1000);
+restart();
+})();
+</script>
+</body>
+</html>
